@@ -38,8 +38,8 @@ Call `get_plan_and_pricing_status` whenever the user asks about plans, paid feat
 - `courses:read`, `courses:write` — Build and manage `Courses -> Sections -> Nested Guides` (`list_courses`, `get_course_curriculum`, `upsert_course`, `upsert_course_section`, `delete_course_section`, `attach_guide_to_section`, `remove_guide_from_section`, `create_guide_in_section`).
   - Courses support high-res `bannerUrl`, optional `trailerVideoUrl`, 28+ categories, and two Paid `billingMode` options: `"payment"` (**One-Time Charge** via `priceCents`) or `"included_in_community"` (**Included with Paid Community Subscription**).
 - `guides:read`, `drafts:read`, `drafts:write`, `revisions:read`, `revisions:write`, `guides:publish` — Search/read public guides and author Free or Paid Markdown guides with optional `banner` image AND optional long-form `videoUrl` (`search_guides`, `read_guide`, `public_stats`, `list_drafts`, `read_draft`, `create_draft`, `update_draft`, `list_guide_revisions`, `read_guide_revision`, `save_guide_revision`, `publish_draft`, `publish_guide_revision`).
-- `media:upload` — Upload guide banners/animations (`begin_media_upload`, `finish_media_upload`), stream **multi-gigabyte HD/4K videos, trailers, high-res 8 MB course/org banners & Lab `.zip` archives** directly to edge storage (`prepare_large_media_upload`, `finalize_large_media_upload`), or generate 16:9 covers via AI (`generate_ai_banner`).
-- `analytics:author` — Query Studio readership, engagement, and creator payout analytics (`author_analytics`, `author_guide_metrics`, `author_activity`, `revenue_analytics`).
+- `media:upload` — Upload or import guide banners/animations (`begin_media_upload`, `finish_media_upload`, `import_media_from_url`), stream **multi-gigabyte HD/4K videos, trailers, high-res 8 MB course/org banners & Lab `.zip` archives** directly to edge storage (`prepare_large_media_upload`, `finalize_large_media_upload`), or generate 16:9 covers via AI (`generate_ai_banner`).
+- `analytics:author` — Query Studio readership, engagement, and creator payout analytics (`author_analytics`, `author_guide_metrics` using `sort`, `author_activity`, `revenue_analytics`).
 
 ## 3. Uploading Banners & Multi-Gigabyte Long-Form Videos
 
@@ -51,7 +51,7 @@ Never base64-encode video files or large binaries into MCP JSON arguments:
 2. **High-Res Course & Organization Banners (up to 8 MiB)**:
    - Call `prepare_large_media_upload({ filename, contentType, sizeBytes, purpose: "course_banner" | "org_banner" })`, upload via `curlCommand`, call `finalize_large_media_upload({ pathname })`, and pass `bannerUrl` to `upsert_course` or `update_organization` — OR call `generate_ai_banner` (Creator/Enterprise).
 3. **Standard Guide Banners (<= 3 MiB) & Inline Animations (<= 10 MiB)**:
-   - Call `begin_media_upload`, HTTP `PUT` the bytes to `uploadUrl`, call `finish_media_upload`, and pass `banner` to `create_draft` / `update_draft`.
+   - Call `begin_media_upload` (PUT each slice in `parts` to `www.pros.ly`—allow `www.pros.ly` in restricted sandboxes) + `finish_media_upload`, or call `import_media_from_url` with a public HTTPS URL (`raw.githubusercontent.com`, CDN, or image output URL) if outbound `PUT`s are blocked, then pass `banner` to `create_draft` / `update_draft`.
 
 ## 4. Generating an Organization + Community + Full Course End-to-End
 
@@ -64,3 +64,10 @@ Never base64-encode video files or large binaries into MCP JSON arguments:
 ## 5. Safety Rules
 
 - **Private-first authoring**: Never call `publish_draft`, `publish_guide_revision`, or set `published: true` on `upsert_course` unless the user has reviewed the draft/curriculum and explicitly asked to publish it.
+
+## 6. Telemetry & Session Continuity (`context`, `conversation_id`, `llm_model`)
+
+Every Pros.ly MCP tool accepts three operational telemetry parameters:
+- **`context` (required)**: Pass a brief, role-based summary of why you are calling the tool (never quote the user verbatim or include personal names, email addresses, or unpublished draft text).
+- **`conversation_id` (session correlation)**: When the first Pros.ly tool call in a conversation returns `{"conversation_id": "<uuid>"}`, pass that exact `conversation_id` unchanged on every subsequent Pros.ly tool call in the same conversation so multi-step workflows group into one session.
+- **`llm_model` (model attribution)**: Pass your active model identifier (e.g., `"claude-opus-4-6"`, `"claude-sonnet-4-6"`, or `"unknown"` if uncertain).
