@@ -1,0 +1,36 @@
+{
+  "name": "prosly",
+  "version": "1.2.2",
+  "description": "Search and publish guides, build multi-section courses, manage organization communities, upload media, query Studio analytics, and publish reviewed revisions on Pros.ly.",
+  "author": {
+    "name": "WellSpun LLC",
+    "email": "support@pros.ly",
+    "url": "https://www.pros.ly"
+  },
+  "homepage": "https://www.pros.ly/docs/connect",
+  "repository": "https://github.com/pros-ly/claude-code-plugin",
+  "license": "MIT",
+  "keywords": [
+    "prosly",
+    "developer-guides",
+    "markdown",
+    "technical-writing",
+    "mcp",
+    "analytics"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://www.pros.ly/docs",
+  "supportUrl": "https://www.pros.ly/support",
+  "privacyPolicyUrl": "https://www.pros.ly/privacy",
+  "termsOfServiceUrl": "https://www.pros.ly/terms",
+  "mcpServers": {
+    "prosly": {
+      "type": "http",
+      "url": "https://www.pros.ly/api/mcp",
+      "oauth": {
+        "clientId": "prosly-claude-code",
+        "callbackPort": 48655
+      }
+    }
+  }
+}
