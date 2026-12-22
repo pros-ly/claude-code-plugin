@@ -1,6 +1,6 @@
 {
   "name": "prosly",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "Search and publish guides, build multi-section courses, manage organization communities, upload media, query Studio analytics, and publish reviewed revisions on Pros.ly.",
   "author": {
     "name": "WellSpun LLC",
@@ -12,14 +12,15 @@
   "license": "MIT",
   "keywords": [
     "prosly",
-    "developer-guides",
+    "guides",
+    "courses",
+    "communities",
     "markdown",
-    "technical-writing",
     "mcp",
     "analytics"
   ],
   "icon": "./.claude-plugin/icon.png",
-  "documentationUrl": "https://www.pros.ly/docs",
+  "documentationUrl": "https://www.pros.ly/docs/connect",
   "supportUrl": "https://www.pros.ly/support",
   "privacyPolicyUrl": "https://www.pros.ly/privacy",
   "termsOfServiceUrl": "https://www.pros.ly/terms",
